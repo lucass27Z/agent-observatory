@@ -14,8 +14,10 @@
     .notice{margin-bottom:18px;padding:11px 14px;color:#d7e4f9;background:#10233a;border:1px solid #244264;border-radius:10px}.notice strong{color:var(--amber)}
     .metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}.card,.panel{background:linear-gradient(145deg,#121c30,#0f1729);border:1px solid var(--line);border-radius:13px}.card{padding:15px;min-height:104px}
     .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.value{margin-top:7px;font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}.hint{margin-top:6px}.positive{color:var(--green)}.negative{color:var(--red)}
-    .layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr);gap:16px}.panel{min-width:0;overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;padding:15px 17px;border-bottom:1px solid var(--line)}.panel-body{padding:14px 17px}
+    .layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr);gap:16px}.panel{min-width:0;overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;padding:15px 17px;border-bottom:1px solid var(--line)}.panel-title{display:flex;align-items:center;gap:10px}.panel-body{padding:14px 17px}
+    .event-controls{display:flex;gap:8px;padding:11px 17px;border-bottom:1px solid var(--line)}.event-controls input,.event-controls select{min-width:0;padding:8px 10px;color:var(--text);background:#0b1220;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12px}.event-controls input{flex:1}.event-controls input::placeholder{color:var(--muted)}.event-controls input:focus-visible,.event-controls select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     .timeline{max-height:570px;overflow:auto}.event{display:grid;grid-template-columns:72px 10px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid #202d43}.event:last-child{border-bottom:0}.time{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+    .event.is-filtered{display:none}
     .event-dot{width:8px;height:8px;margin-top:5px;background:var(--blue);border-radius:50%}.event[data-category=search] .event-dot{background:var(--amber)}.event[data-category=tool] .event-dot{background:var(--green)}.event[data-category=metric] .event-dot{background:#bc9cff}.event[data-category=model] .event-dot{background:#77dcdf}
     .event-title{overflow-wrap:anywhere;font-weight:600}.event-detail{margin-top:3px;color:var(--muted);font-size:12px}.diff{min-height:180px;max-height:570px;overflow:auto;padding:14px;background:#0b1220;color:#d3def0;font:12px/1.55 ui-monospace,monospace;white-space:pre;tab-size:2}
     .empty{padding:28px 14px;text-align:center;color:var(--muted)}.workspace{max-width:45vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -37,29 +39,41 @@
       <article class="card"><div class="label">Memória / contexto</div><div class="value">N/D</div><div class="hint">Não reportado nessa telemetria</div></article>
     </section>
     <div class="layout">
-      <section class="panel"><div class="panel-head"><h2>Atividade do agente</h2><span id="event-count" class="muted">0 eventos</span></div><div id="timeline" class="panel-body timeline"><div class="empty">Inicie uma sessão Copilot com a exportação OpenTelemetry ativa.</div></div></section>
+      <section class="panel"><div class="panel-head"><div class="panel-title"><h2>Atividade do agente</h2><span id="event-count" class="muted">0 eventos</span></div></div><div class="event-controls" role="search" aria-label="Filtrar atividade"><label class="sr-only" for="event-search">Buscar nos eventos</label><input id="event-search" type="search" placeholder="Buscar evento…" autocomplete="off"><label class="sr-only" for="event-category">Filtrar por categoria</label><select id="event-category"><option value="all">Todas as categorias</option><option value="agent">Agentes</option><option value="model">Modelos</option><option value="search">Buscas</option><option value="tool">Ferramentas</option><option value="metric">Métricas</option><option value="trace">Outros</option></select></div><div id="timeline" class="panel-body timeline"><div class="empty">Inicie uma sessão Copilot com a exportação OpenTelemetry ativa.</div><div id="filter-empty" class="empty" hidden>Nenhum evento corresponde aos filtros atuais.</div></div></section>
       <section class="panel"><div class="panel-head"><h2>Diff do workspace</h2><span id="workspace" class="muted workspace"></span></div><div id="diff" class="diff">Buscando git diff…</div></section>
     </div>
   </main>
   <script>
-    const $=id=>document.getElementById(id), number=value=>Number(value||0).toLocaleString("pt-BR"), timeline=$("timeline"), seen=new Set();
+    const $=id=>document.getElementById(id), number=value=>Number(value||0).toLocaleString("pt-BR"), timeline=$("timeline"), eventSearch=$("event-search"), eventCategory=$("event-category"), seen=new Set();
     let eventCount=0;
+    function filterEvents(){
+      const query=eventSearch.value.trim().toLocaleLowerCase("pt-BR"),category=eventCategory.value;
+      const rows=timeline.querySelectorAll(".event");let visible=0;
+      for(const row of rows){
+        const matches=(category==="all"||row.dataset.category===category)&&(!query||row.dataset.search.includes(query));
+        row.classList.toggle("is-filtered",!matches);if(matches)visible++;
+      }
+      $("filter-empty").hidden=rows.length===0||visible>0;
+      $("event-count").textContent=query||category!=="all"?`${number(visible)} visíveis · ${number(eventCount)} eventos`:`${number(eventCount)} eventos`;
+    }
     function addEvent(event){
       if(seen.has(event.id))return;seen.add(event.id);eventCount++;
       timeline.querySelector(".empty")?.remove();
       const row=document.createElement("article");row.className="event";row.dataset.category=event.category;
+      row.dataset.search=[event.category,event.title,event.detail||""].join(" ").toLocaleLowerCase("pt-BR");
       const time=document.createElement("time");time.className="time";time.textContent=new Date(event.timestamp_ms).toLocaleTimeString("pt-BR");
       const dot=document.createElement("span");dot.className="event-dot";
       const content=document.createElement("div"),title=document.createElement("div");title.className="event-title";title.textContent=event.title;content.append(title);
       if(event.detail){const detail=document.createElement("div");detail.className="event-detail";detail.textContent=event.detail;content.append(detail)}
       row.append(time,dot,content);timeline.prepend(row);while(timeline.children.length>300)timeline.lastElementChild.remove();
-      $("event-count").textContent=`${number(eventCount)} eventos`;
+      filterEvents();
     }
     async function refreshEvents(){const r=await fetch("/api/events");if(!r.ok)throw Error(`events: ${r.status}`);(await r.json()).forEach(addEvent)}
     async function refreshStats(){const r=await fetch("/api/stats");if(!r.ok)throw Error(`stats: ${r.status}`);const s=await r.json();$("input-tokens").textContent=number(s.input_tokens);$("output-tokens").textContent=number(s.output_tokens);$("reasoning-hint").textContent=`Raciocínio: ${number(s.reasoning_tokens)} tokens`;$("cache-tokens").textContent=`${number(s.cached_input_tokens)} / ${number(s.cache_write_tokens)}`;$("lines-added").textContent=`+${number(s.lines_added)}`;$("lines-removed").textContent=`−${number(s.lines_removed)}`}
     async function refreshStatus(){const r=await fetch("/api/status");if(!r.ok)throw Error(`status: ${r.status}`);const s=await r.json();$("workspace").textContent=s.workspace;$("workspace").title=s.workspace;$("status-dot").classList.toggle("live",s.telemetry_seen);$("status-label").textContent=s.telemetry_seen?"Telemetria detectada":"Aguardando telemetria"}
     async function refreshDiff(){try{const r=await fetch("/api/diff");if(!r.ok)throw Error(await r.text());const d=await r.json();$("diff").textContent=d.diff||"Sem alterações rastreadas em relação a HEAD.";if(d.truncated)$("diff").textContent+="\n\n… diff truncado no limite de 100 KB."}catch(error){$("diff").textContent=`Não foi possível obter o diff: ${error.message||error}`}}
     async function refresh(){try{await Promise.all([refreshEvents(),refreshStats(),refreshStatus(),refreshDiff()])}catch(error){$("status-label").textContent=`Erro de conexão: ${error.message}`}}
+    eventSearch.addEventListener("input",filterEvents);eventCategory.addEventListener("change",filterEvents);
     refresh();setInterval(()=>Promise.all([refreshStats(),refreshStatus(),refreshDiff()]),2000);
     const stream=new EventSource("/api/stream");stream.onmessage=message=>{try{addEvent(JSON.parse(message.data));refreshStats()}catch(error){console.error("Invalid dashboard event",error)}};
     stream.addEventListener("refresh",refreshEvents);

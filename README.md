@@ -34,11 +34,11 @@ recentes na interface.
 
 ## Instalação e execução
 
-Clone o repositório e entre no dashboard:
+Clone o repositório e entre no diretório do projeto:
 
 ```bash
-git clone https://github.com/lucass27Z/ai-agent-engineering-guide.git
-cd ai-agent-engineering-guide/dashboard
+git clone https://github.com/lucass27Z/agent-observatory.git
+cd agent-observatory
 ```
 
 Em um terminal, inicie o observatório apontando para o arquivo de telemetria e
