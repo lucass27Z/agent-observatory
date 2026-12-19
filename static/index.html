@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Agent Observatory</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#111a2e;--line:#263650;--text:#e7eefb;--muted:#91a2bc;--green:#67e8a5;--blue:#78a9ff;--amber:#f5c46b;--red:#ff8290}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#14203a 0,var(--bg) 42rem);color:var(--text);font:14px/1.5 ui-sans-serif,system-ui,sans-serif}
+    header,main{width:min(1440px,calc(100% - 40px));margin:0 auto}header{display:flex;justify-content:space-between;align-items:center;padding:27px 0 20px}
+    h1{margin:0;font-size:22px;letter-spacing:-.03em}h2{margin:0;font-size:14px}.brand{display:flex;gap:12px;align-items:center}.mark{width:35px;height:35px;display:grid;place-items:center;border-radius:11px;color:#0a1720;background:var(--green);font-weight:900}
+    .subhead,.muted,.hint{color:var(--muted);font-size:12px}.status{display:inline-flex;gap:8px;align-items:center;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--amber)}.dot.live{background:var(--green);box-shadow:0 0 12px #67e8a577}
+    .notice{margin-bottom:18px;padding:11px 14px;color:#d7e4f9;background:#10233a;border:1px solid #244264;border-radius:10px}.notice strong{color:var(--amber)}
+    .metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}.card,.panel{background:linear-gradient(145deg,#121c30,#0f1729);border:1px solid var(--line);border-radius:13px}.card{padding:15px;min-height:104px}
+    .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.value{margin-top:7px;font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}.hint{margin-top:6px}.positive{color:var(--green)}.negative{color:var(--red)}
+    .layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr);gap:16px}.panel{min-width:0;overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;padding:15px 17px;border-bottom:1px solid var(--line)}.panel-body{padding:14px 17px}
+    .timeline{max-height:570px;overflow:auto}.event{display:grid;grid-template-columns:72px 10px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid #202d43}.event:last-child{border-bottom:0}.time{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+    .event-dot{width:8px;height:8px;margin-top:5px;background:var(--blue);border-radius:50%}.event[data-category=search] .event-dot{background:var(--amber)}.event[data-category=tool] .event-dot{background:var(--green)}.event[data-category=metric] .event-dot{background:#bc9cff}.event[data-category=model] .event-dot{background:#77dcdf}
+    .event-title{overflow-wrap:anywhere;font-weight:600}.event-detail{margin-top:3px;color:var(--muted);font-size:12px}.diff{min-height:180px;max-height:570px;overflow:auto;padding:14px;background:#0b1220;color:#d3def0;font:12px/1.55 ui-monospace,monospace;white-space:pre;tab-size:2}
+    .empty{padding:28px 14px;text-align:center;color:var(--muted)}.workspace{max-width:45vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    @media(max-width:950px){.metrics{grid-template-columns:repeat(3,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:600px){header,main{width:min(100% - 24px,1440px)}header{align-items:flex-start;gap:10px;flex-direction:column}.metrics{grid-template-columns:repeat(2,1fr)}.workspace{max-width:100%}.event{grid-template-columns:58px 10px 1fr;gap:7px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><div class="mark">AO</div><div><h1>Agent Observatory</h1><div class="subhead">Atividade local dos agentes · OpenTelemetry + Git</div></div></div>
+    <div class="status"><span id="status-dot" class="dot"></span><span id="status-label">Aguardando telemetria</span></div>
+  </header>
+  <main>
+    <div class="notice"><strong>Privacidade:</strong> prompts e argumentos de ferramentas não são capturados por padrão. O painel fica em <code>127.0.0.1</code>; habilitar captura de conteúdo pode expor código e prompts.</div>
+    <section class="metrics" aria-label="Métricas da sessão">
+      <article class="card"><div class="label">Tokens de entrada</div><div class="value" id="input-tokens">0</div><div class="hint">Uso reportado pelo modelo</div></article>
+      <article class="card"><div class="label">Tokens de saída</div><div class="value" id="output-tokens">0</div><div class="hint" id="reasoning-hint">Raciocínio: 0 tokens</div></article>
+      <article class="card"><div class="label">Cache lido / gravado</div><div class="value" id="cache-tokens">0 / 0</div><div class="hint">Tokens de cache</div></article>
+      <article class="card"><div class="label">Código alterado</div><div class="value"><span id="lines-added" class="positive">+0</span> <span id="lines-removed" class="negative">−0</span></div><div class="hint">Contadores de edição do agente</div></article>
+      <article class="card"><div class="label">Memória / contexto</div><div class="value">N/D</div><div class="hint">Não reportado nessa telemetria</div></article>
+    </section>
+    <div class="layout">
+      <section class="panel"><div class="panel-head"><h2>Atividade do agente</h2><span id="event-count" class="muted">0 eventos</span></div><div id="timeline" class="panel-body timeline"><div class="empty">Inicie uma sessão Copilot com a exportação OpenTelemetry ativa.</div></div></section>
+      <section class="panel"><div class="panel-head"><h2>Diff do workspace</h2><span id="workspace" class="muted workspace"></span></div><div id="diff" class="diff">Buscando git diff…</div></section>
+    </div>
+  </main>
+  <script>
+    const $=id=>document.getElementById(id), number=value=>Number(value||0).toLocaleString("pt-BR"), timeline=$("timeline"), seen=new Set();
+    let eventCount=0;
+    function addEvent(event){
+      if(seen.has(event.id))return;seen.add(event.id);eventCount++;
+      timeline.querySelector(".empty")?.remove();
+      const row=document.createElement("article");row.className="event";row.dataset.category=event.category;
+      const time=document.createElement("time");time.className="time";time.textContent=new Date(event.timestamp_ms).toLocaleTimeString("pt-BR");
+      const dot=document.createElement("span");dot.className="event-dot";
+      const content=document.createElement("div"),title=document.createElement("div");title.className="event-title";title.textContent=event.title;content.append(title);
+      if(event.detail){const detail=document.createElement("div");detail.className="event-detail";detail.textContent=event.detail;content.append(detail)}
+      row.append(time,dot,content);timeline.prepend(row);while(timeline.children.length>300)timeline.lastElementChild.remove();
+      $("event-count").textContent=`${number(eventCount)} eventos`;
+    }
+    async function refreshEvents(){const r=await fetch("/api/events");if(!r.ok)throw Error(`events: ${r.status}`);(await r.json()).forEach(addEvent)}
+    async function refreshStats(){const r=await fetch("/api/stats");if(!r.ok)throw Error(`stats: ${r.status}`);const s=await r.json();$("input-tokens").textContent=number(s.input_tokens);$("output-tokens").textContent=number(s.output_tokens);$("reasoning-hint").textContent=`Raciocínio: ${number(s.reasoning_tokens)} tokens`;$("cache-tokens").textContent=`${number(s.cached_input_tokens)} / ${number(s.cache_write_tokens)}`;$("lines-added").textContent=`+${number(s.lines_added)}`;$("lines-removed").textContent=`−${number(s.lines_removed)}`}
+    async function refreshStatus(){const r=await fetch("/api/status");if(!r.ok)throw Error(`status: ${r.status}`);const s=await r.json();$("workspace").textContent=s.workspace;$("workspace").title=s.workspace;$("status-dot").classList.toggle("live",s.telemetry_seen);$("status-label").textContent=s.telemetry_seen?"Telemetria detectada":"Aguardando telemetria"}
+    async function refreshDiff(){try{const r=await fetch("/api/diff");if(!r.ok)throw Error(await r.text());const d=await r.json();$("diff").textContent=d.diff||"Sem alterações rastreadas em relação a HEAD.";if(d.truncated)$("diff").textContent+="\n\n… diff truncado no limite de 100 KB."}catch(error){$("diff").textContent=`Não foi possível obter o diff: ${error.message||error}`}}
+    async function refresh(){try{await Promise.all([refreshEvents(),refreshStats(),refreshStatus(),refreshDiff()])}catch(error){$("status-label").textContent=`Erro de conexão: ${error.message}`}}
+    refresh();setInterval(()=>Promise.all([refreshStats(),refreshStatus(),refreshDiff()]),2000);
+    const stream=new EventSource("/api/stream");stream.onmessage=message=>{try{addEvent(JSON.parse(message.data));refreshStats()}catch(error){console.error("Invalid dashboard event",error)}};
+    stream.addEventListener("refresh",refreshEvents);
+  </script>
+</body>
+</html>

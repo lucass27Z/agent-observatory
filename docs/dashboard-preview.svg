@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+  <title id="title">Prévia da interface do Agent Observatory</title>
+  <desc id="desc">Uma prévia ilustrativa do dashboard com cartões de métricas, linha do tempo de eventos e painel de diff.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14203a"/>
+      <stop offset="1" stop-color="#0b1020"/>
+    </linearGradient>
+    <style>
+      .text{font:14px ui-sans-serif,system-ui,sans-serif;fill:#e7eefb}
+      .muted{font:12px ui-sans-serif,system-ui,sans-serif;fill:#91a2bc}
+      .metric{font:700 25px ui-sans-serif,system-ui,sans-serif;fill:#e7eefb}
+      .label{font:11px ui-sans-serif,system-ui,sans-serif;letter-spacing:1px;fill:#91a2bc}
+    </style>
+  </defs>
+  <rect width="1200" height="650" rx="18" fill="url(#bg)"/>
+  <text x="44" y="48" class="text" font-size="23" font-weight="700">Agent Observatory</text>
+  <text x="44" y="72" class="muted">Atividade local dos agentes · OpenTelemetry + Git</text>
+  <circle cx="1108" cy="45" r="6" fill="#67e8a5"/>
+  <text x="1122" y="50" class="muted">Telemetria detectada</text>
+  <rect x="44" y="100" width="1112" height="45" rx="9" fill="#10233a" stroke="#244264"/>
+  <text x="62" y="128" class="muted"><tspan fill="#f5c46b" font-weight="700">Privacidade:</tspan> prompts e argumentos não são capturados por padrão.</text>
+  <g fill="#111a2e" stroke="#263650">
+    <rect x="44" y="165" width="207" height="105" rx="12"/><rect x="264" y="165" width="207" height="105" rx="12"/>
+    <rect x="484" y="165" width="207" height="105" rx="12"/><rect x="704" y="165" width="207" height="105" rx="12"/>
+    <rect x="924" y="165" width="232" height="105" rx="12"/>
+  </g>
+  <g class="label"><text x="62" y="190">TOKENS DE ENTRADA</text><text x="282" y="190">TOKENS DE SAÍDA</text><text x="502" y="190">CACHE LIDO / GRAVADO</text><text x="722" y="190">CÓDIGO ALTERADO</text><text x="942" y="190">MEMÓRIA / CONTEXTO</text></g>
+  <g class="metric"><text x="62" y="225">12.480</text><text x="282" y="225">3.201</text><text x="502" y="225">8.900 / 420</text><text x="722" y="225" fill="#67e8a5">+84</text><text x="775" y="225" fill="#ff8290">−19</text><text x="942" y="225">N/D</text></g>
+  <g class="muted"><text x="62" y="250">Uso reportado pelo modelo</text><text x="282" y="250">Raciocínio: 900 tokens</text><text x="502" y="250">Tokens de cache</text><text x="722" y="250">Contadores do agente</text><text x="942" y="250">Não reportado</text></g>
+  <rect x="44" y="292" width="625" height="310" rx="12" fill="#111a2e" stroke="#263650"/>
+  <rect x="687" y="292" width="469" height="310" rx="12" fill="#111a2e" stroke="#263650"/>
+  <text x="64" y="326" class="text" font-weight="700">Atividade do agente</text><text x="580" y="326" class="muted">128 eventos</text>
+  <text x="707" y="326" class="text" font-weight="700">Diff do workspace</text><text x="1080" y="326" class="muted">src/</text>
+  <g class="muted">
+    <text x="64" y="365">23:27:14</text><text x="145" y="365" fill="#f5c46b">●</text><text x="166" y="365" class="text">execute_tool grep</text><text x="166" y="387">ferramenta: grep · duração: 42 ms</text>
+    <text x="64" y="435">23:27:12</text><text x="145" y="435" fill="#67e8a5">●</text><text x="166" y="435" class="text">invoke_agent</text><text x="166" y="457">agente: explore</text>
+    <text x="64" y="505">23:27:08</text><text x="145" y="505" fill="#bc9cff">●</text><text x="166" y="505" class="text">Tokens de entrada</text><text x="166" y="527">observados: 1.024 tokens</text>
+  </g>
+  <rect x="707" y="345" width="429" height="232" fill="#0b1220"/>
+  <g font-family="ui-monospace,monospace" font-size="12">
+    <text x="725" y="375" fill="#91a2bc">diff --git a/src/domain.rs b/src/domain.rs</text>
+    <text x="725" y="400" fill="#78a9ff">@@ -42,6 +42,8 @@</text>
+    <text x="725" y="425" fill="#ff8290">-    old_value();</text>
+    <text x="725" y="450" fill="#67e8a5">+    new_value();</text>
+    <text x="725" y="475" fill="#67e8a5">+    publish_event();</text>
+    <text x="725" y="520" fill="#91a2bc">... diff limitado a 100 KB</text>
+  </g>
+</svg>

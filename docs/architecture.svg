@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-labelledby="title desc">
+  <title id="title">Arquitetura do Agent Observatory</title>
+  <desc id="desc">O Copilot CLI grava OpenTelemetry JSONL, o backend Rust processa os eventos e a interface local apresenta métricas e diff Git.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14203a"/>
+      <stop offset="1" stop-color="#0b1020"/>
+    </linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1c2c49"/>
+      <stop offset="1" stop-color="#111a2e"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L9,3 L0,6 Z" fill="#67e8a5"/>
+    </marker>
+    <style>
+      .title{font:700 24px ui-sans-serif,system-ui,sans-serif;fill:#e7eefb}
+      .label{font:700 16px ui-sans-serif,system-ui,sans-serif;fill:#e7eefb}
+      .small{font:13px ui-sans-serif,system-ui,sans-serif;fill:#91a2bc}
+      .box{fill:url(#box);stroke:#385174;stroke-width:2}
+      .flow{fill:none;stroke:#67e8a5;stroke-width:3;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1200" height="430" rx="18" fill="url(#bg)"/>
+  <text x="48" y="52" class="title">Agent Observatory · fluxo de dados local</text>
+  <rect x="48" y="125" width="205" height="125" rx="14" class="box"/>
+  <text x="150" y="166" text-anchor="middle" class="label">Copilot CLI</text>
+  <text x="150" y="195" text-anchor="middle" class="small">sessão do agente</text>
+  <text x="150" y="218" text-anchor="middle" class="small">spans + métricas</text>
+  <rect x="330" y="125" width="205" height="125" rx="14" class="box"/>
+  <text x="432" y="166" text-anchor="middle" class="label">Arquivo JSONL</text>
+  <text x="432" y="195" text-anchor="middle" class="small">OpenTelemetry</text>
+  <text x="432" y="218" text-anchor="middle" class="small">/tmp/copilot-otel.jsonl</text>
+  <rect x="612" y="92" width="235" height="190" rx="14" class="box"/>
+  <text x="729" y="135" text-anchor="middle" class="label">Backend Rust</text>
+  <text x="729" y="168" text-anchor="middle" class="small">telemetry.rs</text>
+  <text x="729" y="192" text-anchor="middle" class="small">domain.rs</text>
+  <text x="729" y="216" text-anchor="middle" class="small">web.rs</text>
+  <text x="729" y="249" text-anchor="middle" class="small">estado em memória</text>
+  <rect x="924" y="125" width="228" height="125" rx="14" class="box"/>
+  <text x="1038" y="166" text-anchor="middle" class="label">Interface local</text>
+  <text x="1038" y="195" text-anchor="middle" class="small">HTTP + SSE</text>
+  <text x="1038" y="218" text-anchor="middle" class="small">127.0.0.1:4173</text>
+  <path d="M253 188 H330" class="flow"/>
+  <path d="M535 188 H612" class="flow"/>
+  <path d="M847 188 H924" class="flow"/>
+  <rect x="612" y="335" width="235" height="52" rx="12" fill="#10233a" stroke="#385174" stroke-width="2"/>
+  <text x="729" y="367" text-anchor="middle" class="small">Git diff do workspace</text>
+  <path d="M729 282 V335" class="flow"/>
+</svg>
