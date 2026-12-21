@@ -39,7 +39,7 @@
       <article class="card"><div class="label">Memória / contexto</div><div class="value">N/D</div><div class="hint">Não reportado nessa telemetria</div></article>
     </section>
     <div class="layout">
-      <section class="panel"><div class="panel-head"><div class="panel-title"><h2>Atividade do agente</h2><span id="event-count" class="muted">0 eventos</span></div></div><div class="event-controls" role="search" aria-label="Filtrar atividade"><label class="sr-only" for="event-search">Buscar nos eventos</label><input id="event-search" type="search" placeholder="Buscar evento…" autocomplete="off"><label class="sr-only" for="event-category">Filtrar por categoria</label><select id="event-category"><option value="all">Todas as categorias</option><option value="agent">Agentes</option><option value="model">Modelos</option><option value="search">Buscas</option><option value="tool">Ferramentas</option><option value="metric">Métricas</option><option value="trace">Outros</option></select></div><div id="timeline" class="panel-body timeline"><div class="empty">Inicie uma sessão Copilot com a exportação OpenTelemetry ativa.</div><div id="filter-empty" class="empty" hidden>Nenhum evento corresponde aos filtros atuais.</div></div></section>
+      <section class="panel"><div class="panel-head"><div class="panel-title"><h2>Atividade do agente</h2><span id="event-count" class="muted">0 eventos</span></div></div><div class="event-controls" role="search" aria-label="Filtrar atividade"><label class="sr-only" for="event-search">Buscar nos eventos</label><input id="event-search" type="search" placeholder="Buscar evento…" autocomplete="off"><label class="sr-only" for="event-category">Filtrar por categoria</label><select id="event-category"><option value="all">Todas as categorias</option><option value="agent">Agentes</option><option value="model">Modelos</option><option value="search">Buscas</option><option value="tool">Ferramentas</option><option value="metric">Métricas</option><option value="trace">Outros</option></select></div><div id="timeline" class="panel-body timeline"><div id="waiting-empty" class="empty">Inicie uma sessão Copilot com a exportação OpenTelemetry ativa.</div><div id="filter-empty" class="empty" hidden>Nenhum evento corresponde aos filtros atuais.</div></div></section>
       <section class="panel"><div class="panel-head"><h2>Diff do workspace</h2><span id="workspace" class="muted workspace"></span></div><div id="diff" class="diff">Buscando git diff…</div></section>
     </div>
   </main>
@@ -58,14 +58,14 @@
     }
     function addEvent(event){
       if(seen.has(event.id))return;seen.add(event.id);eventCount++;
-      timeline.querySelector(".empty")?.remove();
+      $("waiting-empty")?.remove();
       const row=document.createElement("article");row.className="event";row.dataset.category=event.category;
       row.dataset.search=[event.category,event.title,event.detail||""].join(" ").toLocaleLowerCase("pt-BR");
       const time=document.createElement("time");time.className="time";time.textContent=new Date(event.timestamp_ms).toLocaleTimeString("pt-BR");
       const dot=document.createElement("span");dot.className="event-dot";
       const content=document.createElement("div"),title=document.createElement("div");title.className="event-title";title.textContent=event.title;content.append(title);
       if(event.detail){const detail=document.createElement("div");detail.className="event-detail";detail.textContent=event.detail;content.append(detail)}
-      row.append(time,dot,content);timeline.prepend(row);while(timeline.children.length>300)timeline.lastElementChild.remove();
+      row.append(time,dot,content);timeline.prepend(row);const rows=timeline.querySelectorAll(".event");for(let i=300;i<rows.length;i++)rows[i].remove();
       filterEvents();
     }
     async function refreshEvents(){const r=await fetch("/api/events");if(!r.ok)throw Error(`events: ${r.status}`);(await r.json()).forEach(addEvent)}
