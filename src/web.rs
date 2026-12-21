@@ -1,11 +1,12 @@
 use std::{convert::Infallible, sync::Arc};
 
 use axum::{
-    extract::State,
-    http::StatusCode,
+    extract::{Request, State},
+    http::{header, uri::Authority, StatusCode},
+    middleware::{self, Next},
     response::{
         sse::{Event as SseEvent, KeepAlive, Sse},
-        Html,
+        Html, IntoResponse, Response,
     },
     routing::get,
     Json, Router,
@@ -30,7 +31,30 @@ pub(crate) fn router(state: Arc<AppState>) -> Router {
         .route("/api/status", get(get_status))
         .route("/api/diff", get(get_diff))
         .route("/api/stream", get(event_stream))
+        .layer(middleware::from_fn(require_local_host))
         .with_state(state)
+}
+
+// Blocks DNS rebinding: a hostile page reaching 127.0.0.1 still sends its own name in Host.
+async fn require_local_host(request: Request, next: Next) -> Response {
+    let local = request
+        .headers()
+        .get(header::HOST)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(is_local_host);
+    if local {
+        next.run(request).await
+    } else {
+        (StatusCode::FORBIDDEN, "host not allowed").into_response()
+    }
+}
+
+fn is_local_host(host: &str) -> bool {
+    !host.contains('@')
+        && host.parse::<Authority>().is_ok_and(|authority| {
+            let name = authority.host();
+            name == "127.0.0.1" || name.eq_ignore_ascii_case("localhost")
+        })
 }
 
 async fn index() -> Html<&'static str> {
@@ -126,4 +150,25 @@ async fn event_stream(
         }
     };
     Sse::new(stream).keep_alive(KeepAlive::default())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_local_host;
+
+    #[test]
+    fn accepts_only_local_host_names() {
+        for host in ["127.0.0.1", "127.0.0.1:4173", "localhost:4173", "LOCALHOST"] {
+            assert!(is_local_host(host), "{host}");
+        }
+        for host in [
+            "",
+            "evil.example:4173",
+            "127.0.0.1.evil.example",
+            "localhost.evil.example",
+            "evil.example@127.0.0.1",
+        ] {
+            assert!(!is_local_host(host), "{host}");
+        }
+    }
 }
